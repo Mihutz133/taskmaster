@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskMaster</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #242424;
+      --border: #2e2e2e;
+      --text: #f0f0f0;
+      --muted: #888;
+      --accent: #e8ff47;
+      --accent-dim: rgba(232,255,71,0.12);
+      --red: #ff5c5c;
+      --green: #5cffa0;
+      --blue: #5cc8ff;
+      --orange: #ffaa5c;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: white;
+      color: black;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container { max-width: 780px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2.8rem;
+      color: var(--accent);
+      letter-spacing: -1px;
+    }
+
+    header span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    .stats {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    /* ADD FORM */
+    .add-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .add-form h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .form-row { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
+
+    input[type="text"], textarea, select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      padding: 0.7rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { resize: vertical; min-height: 70px; }
+
+    select { cursor: pointer; }
+
+    .btn {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      padding: 0.7rem 1.4rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f0f0f;
+    }
+
+    .btn-primary:hover { background: #d4ea30; transform: translateY(-1px); }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--red);
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover { background: rgba(255,92,92,0.1); }
+
+    .btn-edit {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--blue);
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-edit:hover { background: rgba(92,200,255,0.1); }
+
+    /* FILTERS */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      padding: 0.45rem 1rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* TASK LIST */
+    .task-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.3rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: border-color 0.2s, transform 0.15s;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-card:hover { border-color: #3a3a3a; transform: translateY(-1px); }
+
+    .task-card.done { opacity: 0.5; }
+
+    .task-check form { margin: 0; }
+
+    .check-btn {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .check-btn:hover { border-color: var(--accent); background: var(--accent-dim); }
+    .check-btn.checked { background: var(--accent); border-color: var(--accent); }
+    .check-btn.checked::after { content: '✓'; font-size: 12px; color: #000000; font-weight: bold; }
+
+    .task-body { flex: 1; }
+
+    .task-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .task-card.done .task-title { text-decoration: line-through; color: var(--muted); }
+
+    .task-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.6rem; }
+
+    .task-meta { display: flex; align-items: center; gap: 0.6rem; }
+
+    .priority-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .priority-high { background: rgba(255,92,92,0.15); color: var(--red); }
+    .priority-medium { background: rgba(255,170,92,0.15); color: var(--orange); }
+    .priority-low { background: rgba(92,255,160,0.15); color: var(--green); }
+
+    .task-date { font-size: 0.75rem; color: var(--muted); }
+
+    .task-actions { display: flex; gap: 0.4rem; align-items: center; }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+
+    .empty h3 { font-family: 'Syne', sans-serif; font-size: 1.3rem; margin-bottom: 0.5rem; }
+
+    @media (max-width: 500px) {
+      header h1 { font-size: 2rem; }
+      .stats { flex-direction: column; }
+      .form-row { flex-direction: column; }
+    }
+    .container {
+  background: pink;
+  color: white;
+  padding: 20px;
+}
+
+.bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bottom-row input[type="file"] {
+  color: white;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TaskMaster</h1>
+      <span>organizează-te eficient</span>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">{{ total }}</div>
+        <div class="stat-label">Total task-uri</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{{ active }}</div>
+        <div class="stat-label">Active</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{{ completed }}</div>
+        <div class="stat-label">Finalizate</div>
+      </div>
+    </div>
+
+    <!-- Add Task Form -->
+
+    <div class="add-form">
+  <h2>+ Task nou</h2>
+
+  <form action="/add" method="POST" enctype="multipart/form-data">
+
+    <div class="form-row">
+      <input type="text" name="title" placeholder="what do you have to do?" />
+      <select name="priority" style="max-width: 140px;">
+        <option value="low">🟢 Low</option>
+        <option value="medium" selected>🟡 Medium</option>
+        <option value="high">🔴 High</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <textarea name="description" placeholder="Optional details..."></textarea>
+    </div>
+
+
+<div class="form-row bottom-row">
+  <input type="file" name="file" accept=".json,.csv">
+
+  <button type="submit" class="btn btn-primary">Add task →</button>
+</div>
+  </form>
+
+</div>
+
+
+    <!-- Filters -->
+    <div class="filters">
+      <a href="/?filter=all" class="filter-btn {% if filter_by == 'all' %}active{% endif %}">Toate</a>
+      <a href="/?filter=active" class="filter-btn {% if filter_by == 'active' %}active{% endif %}">Active</a>
+      <a href="/?filter=completed" class="filter-btn {% if filter_by == 'completed' %}active{% endif %}">Finalizate</a>
+    </div>
+
+    <!-- Task List -->
+    <div class="task-list">
+      {% if tasks %}
+        {% for task in tasks %}
+        <div class="task-card {% if task.completed %}done{% endif %}">
+          <div class="task-check">
+           <form action="/add" method="POST" enctype="multipart/form-data"></form>
+              <button type="submit" class="check-btn {% if task.completed %}checked{% endif %}"></button>
+            </form>
+          </div>
+          <div class="task-body">
+            <div class="task-title">{{ task.title }}</div>
+            {% if task.description %}
+              <div class="task-desc">{{ task.description }}</div>
+            {% endif %}
+            <div class="task-meta">
+              <span class="priority-badge priority-{{ task.priority }}">
+                {{ task.priority }}
+              </span>
+              <span class="task-date">{{ task.created_at.strftime('%d %b %Y') }}</span>
+            </div>
+          </div>
+          <div class="task-actions">
+            <a href="/edit/{{ task.id }}" class="btn btn-edit">✏️</a>
+            <form action="/delete/{{ task.id }}" method="POST" onsubmit="return confirm('Delet task?')">
+              <button type="submit" class="btn btn-danger">🗑</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">
+          <h3>Niciun task aici</h3>
+          <p>Adaugă ceva de făcut mai sus ↑</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html><
